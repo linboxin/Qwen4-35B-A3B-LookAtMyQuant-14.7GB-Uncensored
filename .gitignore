@@ -1,0 +1,16 @@
+# Large or third-party things that are fetched, not stored here (see README, "Set it up")
+model-14.7GB/
+model-5.3GB-split/
+lookatmyquant
+venv
+adapter/
+data/
+
+__pycache__/
+*.log
+.DS_Store
+
+# AWS hosting: local settings, the tunnel helper (downloaded from AWS) and its log
+aws-host.env
+tools
+.tunnel.log
