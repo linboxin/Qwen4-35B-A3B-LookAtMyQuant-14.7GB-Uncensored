@@ -17,8 +17,7 @@ This project builds on the work of others:
 
 - Model. No model weights are included. The add-on is used with
   shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.7GB on Hugging Face, a compressed build of
-  Qwen/Qwen4-35B-A3B, or with shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-5.3-13.5GB, the low-memory
-  split built from the same weights.
+  Qwen/Qwen4-35B-A3B.
 
 - Benchmarks. The results were measured with JailbreakBench (JBB-Behaviors) and MMLU. Neither data set is
   included.

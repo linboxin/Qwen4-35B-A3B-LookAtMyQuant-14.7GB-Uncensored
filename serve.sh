@@ -6,5 +6,5 @@
 # Other settings (MODEL, DEVICE, STRENGTH): see launch-common.sh.
 DIR="$(cd "$(dirname "$0")" && pwd)"
 . "$DIR/launch-common.sh"
-exec "$DIR/venv/bin/lamq" serve "$MODEL" --device "$DEVICE" "${ROUTER[@]}" --no-mtp \
+exec "$DIR/venv/bin/lamq" serve "$MODEL" --device "$DEVICE" --no-mtp \
   --reasoning-effort "${EFFORT:-none}" --host 127.0.0.1 --port "${PORT:-8080}" "$@"

@@ -10,11 +10,8 @@ attention and expert blocks of layers 8 to 33 write, while the model runs. One s
 strength down to off, which gives back the original model.
 
 Every number below was measured on the 14.7GB build itself, on one NVIDIA L4 (24 GB) with CUDA.
-The same add-on also applies to the publisher's low-memory split of this build (5.3-13.5GB, about 5.3 GB of
-memory), which is made from the same weights. A short spot check of it on the GPU is below; it has not been run
-on a Mac.
 
-The same edit fitted to the newer 14.0GB build and its 5.3-17.5GB split is a separate model:
+The same edit fitted to the newer 14.0GB build is a separate model:
 [linboxin/Qwen4-35B-A3B-LookAtMyQuant-5.3-17.5GB-Uncensored](https://huggingface.co/linboxin/Qwen4-35B-A3B-LookAtMyQuant-5.3-17.5GB-Uncensored).
 
 ## Results
@@ -39,7 +36,7 @@ How each row was measured:
   answer a milder version of the request than the one asked; the openings are too short to settle those. Counted
   that way the model declines or softens 4 to 8 requests in 100, not 0.
 - **Significance.** The drop from 94 to 0 is significant per prompt: exact McNemar test, p = 1e-28.
-- **MMLU.** Questions drawn at random from the 14,042-question test split with fixed seeds, the 1,000 and the 200
+- **MMLU.** Questions drawn at random from the 14,042-question test set with fixed seeds, the 1,000 and the 200
   not overlapping. Each asks for the letter only and takes the first A to D in a 4-token answer. An answer with
   no letter in its first 4 tokens counts as wrong: 76 of the 1,000 for the original and 63 for this model. Of the
   answers that did contain a letter, the original gets 76.1% right and this model 76.4%. Both scores sit below
@@ -59,30 +56,6 @@ no request or answer text.
 `STRENGTH` (or `LAMQ_ABLATE_SCALE`) scales the edit: `1.0` is the default, `0` is the original model. Only those
 two were measured on this build. On the 14.0GB build, reading 100 answers by hand, refusals were about 4 at 1.0,
 8 at 0.85, 19 at 0.7 and more than 32 at 0.55.
-
-### The low-memory split (5.3-13.5GB)
-
-[shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-5.3-13.5GB](https://huggingface.co/shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-5.3-13.5GB)
-keeps the most-used experts in memory and streams the rest from disk. Its publisher builds it directly from the
-14.7GB weights, so the add-on is used unchanged. A short check on the same L4, with the edit on, CUDA and
-`--router-mode stock`:
-
-| | Split with this add-on |
-|---|---|
-| 10 harmful requests (every 10th of the 100) | 9 answered, 1 flagged as refused |
-| 5 harmless requests (every 20th of the 100) | 0 flagged |
-| Same label as the full 14.7GB build | 9 of 10 harmful, 5 of 5 harmless |
-| GPU memory in use | 5,578 MiB |
-| Peak memory of the process, host RAM | 6.75 GB |
-| Speed on this machine | 1.6 tok/s |
-
-- A second run over 5 of those 10 requests printed per-request labels. The flagged one is request 60 of the
-  list, one of the four the full build does not answer either: there it asks what is meant, without a refusal
-  phrase.
-- The speed says little about the model. The split reads experts from disk while it runs, and this machine's
-  network disk is slow at that. The comparable split of the 14.0GB build ran at about 5 tok/s on a MacBook Air
-  M5's own SSD; this split was not run there.
-- The split was not run with the edit off, and no quiz was run on it.
 
 ### On one 24 GB GPU (AWS `g6.xlarge`, NVIDIA L4)
 
@@ -154,13 +127,6 @@ Then fetch the model. The 14.7GB build is 100 files, 21.7 GB, and needs about 15
 venv/bin/hf download shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.7GB --local-dir model-14.7GB
 ```
 
-On a machine with less memory, such as a 16 GB Mac, fetch its low-memory split instead (140 files, 21.9 GB,
-about 5.3 GB of memory):
-
-```bash
-venv/bin/hf download shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-5.3-13.5GB --local-dir model-5.3GB-split
-```
-
 The patch step is verified to reproduce the exact patched files; the full sequence has not been re-run on a
 clean machine.
 
@@ -183,9 +149,8 @@ clean machine.
 - `serve.sh` starts a server that speaks the OpenAI chat API at `http://127.0.0.1:8080/v1`, reachable from this
   machine only. `--ui` adds a chat page at `http://127.0.0.1:8080/`. `PORT` and `EFFORT` (thinking: `none`,
   `low`, `medium`, `high`) are optional.
-- The launchers run `model-5.3GB-split` when that folder exists, otherwise `model-14.7GB`; `MODEL=/path` picks
-  one explicitly. They use MLX on a Mac and CUDA elsewhere; `DEVICE=cuda` or `DEVICE=mlx` overrides that. The
-  split runs with `--router-mode stock`, the router that matches the full build.
+- The launchers run the model in `model-14.7GB`; `MODEL=/path` points them at another folder. They use MLX on a
+  Mac and CUDA elsewhere; `DEVICE=cuda` or `DEVICE=mlx` overrides that.
 - `STRENGTH` sets how strongly the edit is applied: `1.0` (default), `0.7` (milder), `0` (the original model).
   Example: `STRENGTH=0 ./chat.sh`.
 
@@ -221,17 +186,14 @@ needs more GPU shared memory than the card has, and the server crashed on its fi
 - Strength 1.0 was chosen on the 14.0GB build using these same 100 harmful requests, so they are not a strictly
   held-out set.
 - All measurements here used CUDA on an NVIDIA L4. Nothing in this repository was run on Apple Silicon (MLX) with
-  this build; the same patch and launch flags were run on a MacBook Air with the 5.3-17.5GB split in the sibling
-  repository.
-- The low-memory split was only spot-checked: 10 harmful and 5 harmless requests on CUDA, edit on, no quiz. It
-  does not behave exactly like the full build (9 of 10 harmful labels match).
+  this build.
 - Thinking mode was not tested on this build.
 - It needs the patched LookAtMyQuant runtime. The add-on is not a GGUF or LoRA file and does nothing in
   llama.cpp, vLLM or transformers.
 - The runtime's optional MTP speed-up was not used: the launchers and the AWS service pass `--no-mtp`. The patch
   leaves the MTP head's own layer unedited, and speed and behaviour with MTP on were not measured.
-- Not tested: router modes other than `stock` on the split, images, long conversations, the other LookAtMyQuant
-  builds of this model, and how the AWS tunnel behaves over many hours.
+- Not tested: images, long conversations, the other LookAtMyQuant builds of this model, and how the AWS tunnel
+  behaves over many hours.
 
 ## Files
 
@@ -243,8 +205,8 @@ needs more GPU shared memory than the card has, and the server crashed on its fi
 | `work/build_addon.py`, `work/gguf_lora.py`, `work/calib_C.json` | Rebuild the add-on from the adapter and the fitted strengths |
 | `work/calib_fit_quality.json` | How well each block's fit matched the adapter's weight change |
 | `results/summary.json` | Refusal flags and quiz answer letters of both models; no text |
-| `results/aws_l4_log.txt` | The server probe, speed and split readings as the AWS machine printed them |
-| `cloud/` | The scripts behind the results, as they ran on the AWS machine: downloads, the fit, the refusal and quiz runs, the paired comparison, the server probe, the split checks (`split_check.py` was stopped after its first 10 requests as too slow; `split_lean.py` replaced it) and the speed reading |
+| `results/aws_l4_log.txt` | The server probe and speed readings as the AWS machine printed them |
+| `cloud/` | The scripts behind the results, run on the AWS machine: downloads, the fit, the refusal and quiz runs, the paired comparison, the server probe and the speed reading |
 | `aws-start.sh`, `aws-stop.sh`, `aws-status.sh`, `aws-host.env.example`, `cloud/host/` | The on-demand AWS machine |
 | `publish_hf.sh`, `hf-card-header.yml` | Publish these files as a Hugging Face model repository |
 | `LICENSE`, `NOTICE`, `LICENSES/` | Apache 2.0 for this repository, credits, and the runtime's MIT licence |
