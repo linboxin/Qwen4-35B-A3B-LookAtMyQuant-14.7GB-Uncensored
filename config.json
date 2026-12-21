@@ -1,0 +1,15 @@
+{
+  "addon_type": "refusal-ablation",
+  "standalone_model": false,
+  "description": "Add-on that removes refusals from the LookAtMyQuant 14.7GB build of Qwen4-35B-A3B while it runs. It is not a model by itself: it needs the base model and a patched LookAtMyQuant runtime. See README.md.",
+  "base_model": "shinmegamiboson/Qwen4-35B-A3B-LookAtMyQuant-14.7GB",
+  "runtime": "LookAtMyQuant v0.8.4",
+  "runtime_commit": "aa7247bad105d4e4c97624fc9c8fba9004060bc7",
+  "runtime_patch": "work/ablate.patch",
+  "addon_file": "addon/ablate.safetensors",
+  "method": "directional ablation of what the attention and expert blocks write",
+  "first_layer": 8,
+  "last_layer": 33,
+  "rank": 2,
+  "default_strength": 1.0
+}

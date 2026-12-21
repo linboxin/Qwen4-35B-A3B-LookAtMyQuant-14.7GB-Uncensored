@@ -17,7 +17,20 @@ The same edit fitted to the newer 14.0GB build is a separate model:
 ## Set it up
 
 Needs [LookAtMyQuant](https://github.com/ShinMegamiBoson/lookatmyquant) v0.8.4 at one fixed commit, with the
-patch from this repository. Run these inside a copy of this repository:
+patch from this repository.
+
+First get a copy of this repository from Hugging Face. The `hf` command comes with
+`pip install -U huggingface_hub`:
+
+```bash
+hf download linboxin/Qwen4-35B-A3B-LookAtMyQuant-14.7GB-Uncensored --local-dir qwen4-14.7gb-uncensored
+```
+
+```bash
+cd qwen4-14.7gb-uncensored && chmod +x *.sh
+```
+
+Then run these inside that folder:
 
 ```bash
 git clone https://github.com/ShinMegamiBoson/lookatmyquant.git
@@ -233,6 +246,7 @@ needs more GPU shared memory than the card has, and the server crashed on its fi
 | Path | What it is |
 |---|---|
 | `addon/ablate.safetensors` | The edit: 1.7 MB, 104 tensors |
+| `config.json` | Describes the add-on: base model, runtime commit, layers, rank and default strength. Hugging Face counts a download each time this file is fetched |
 | `work/ablate.patch` | The change to LookAtMyQuant v0.8.4 (two files) that makes it apply the add-on |
 | `chat.sh`, `ask.sh`, `serve.sh`, `launch-common.sh` | Launchers |
 | `work/build_addon.py`, `work/gguf_lora.py`, `work/calib_C.json` | Rebuild the add-on from the adapter and the fitted strengths |
